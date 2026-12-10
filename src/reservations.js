@@ -17,7 +17,7 @@ function estDateValide(texte) {
   }
   const [annee, mois, jour] = texte.split("-").map(Number);
   const date = new Date(Date.UTC(annee, mois - 1, jour));
-  // JavaScript transforme le 30/02 en 02/03 : on vérifie que rien n'a bougé.
+
   return date.getUTCFullYear() === annee
     && date.getUTCMonth() === mois - 1
     && date.getUTCDate() === jour;
