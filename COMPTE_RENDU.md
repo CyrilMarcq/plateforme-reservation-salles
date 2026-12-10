@@ -346,7 +346,7 @@ remote: - 2 of 2 required status checks are expected.
 
 GitHub refuse le push pour deux raisons à la fois : il ne passe pas par une PR, et les deux contrôles obligatoires n'ont pas été exécutés.
 
-**Fusion bloquée sans approbation.** _À compléter : numéro de la PR qui ajoute cette section, première PR soumise à la règle, bloquée tant que Romain ne l'a pas approuvée._
+**Fusion bloquée sans approbation.** La PR [#13](https://github.com/romdx59/plateforme-reservation-salles/pull/13), qui ajoute cette section, est la première soumise à la règle. À son ouverture, GitHub affichait « Review required : At least 1 approving review is required by reviewers with write access » et « Merging is blocked », avec le bouton de fusion désactivé. Juste avant l'activation de la règle, la PR #12 avait pu être fusionnée sans aucune revue. La PR #13 n'a pu être fusionnée qu'après l'approbation de Romain (voir l'onglet *Conversation* de la PR).
 
 ### Limites
 
