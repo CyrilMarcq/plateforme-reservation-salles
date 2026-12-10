@@ -22,6 +22,31 @@ Ouvrir ensuite http://localhost:3000
 - GET /api/health
 - GET /api/rooms
 - GET /api/reservations
+- GET /api/rooms/available : recherche des salles disponibles
+
+### Recherche de disponibilites
+
+`GET /api/rooms/available?date=AAAA-MM-JJ&start=HH:MM&end=HH:MM&capacity=N`
+
+Tous les parametres sont facultatifs et peuvent etre combines :
+
+| Parametre | Role |
+|---|---|
+| `date` | Jour souhaite. Seul, il retient les salles libres toute la journee. |
+| `start` | Heure de debut. Sans `end`, la salle doit etre libre jusqu'a la fin de la journee. |
+| `end` | Heure de fin, posterieure a `start`. Sans `start`, la salle doit etre libre depuis le debut de la journee. |
+| `capacity` | Nombre de personnes : seules les salles d'au moins cette capacite sont retenues. |
+
+- Une salle est exclue si une reservation chevauche le creneau demande. Deux creneaux qui se touchent (09:00-12:00 et 12:00-14:00) ne se chevauchent pas.
+- Sans date, le creneau horaire est verifie sur tous les jours.
+- Sans parametre, toutes les salles sont renvoyees.
+- Les salles sont triees par capacite croissante : la plus adaptee apparait en premier.
+- Reponse `200` : liste des salles. Reponse `400` : `{ "error", "details" }` si un parametre est invalide (date inexistante, heure mal formee, fin avant le debut, capacite non entiere ou inferieure a 1).
+
+Exemple : `GET /api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=10`
+renvoie Horizon et Agora (Atlas est reservee de 09:00 a 12:00).
+
+La page `/recherche.html`, accessible depuis l'accueil, utilise cette route.
 
 ## Donnees
 
