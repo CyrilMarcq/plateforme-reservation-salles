@@ -1,13 +1,13 @@
 # Compte rendu – Plateforme de réservation de salles
 
-**Binôme :** Romain Desreumaux (`@romdx59`) · _Prénom Nom du partenaire_ (`@pseudo-github`)
+**Binôme :** Romain Desreumaux (`@romdx59`) · Lohan Poulain (`@LohanCode`)
 **Dépôt :** https://github.com/romdx59/plateforme-reservation-salles
 **Projet de départ :** https://github.com/CyrilMarcq/plateforme-reservation-salles
 
 | Évolution | Responsable | Branche |
 |---|---|---|
-| 1 – Recherche de disponibilités | _à compléter_ | `feature/recherche-disponibilites` |
-| 2 – Gestion des réservations | _à compléter_ | `feature/gestion-reservations` |
+| 1 – Recherche de disponibilités | Romain | `feature/recherche-disponibilites` |
+| 2 – Gestion des réservations | Lohan | `feature/gestion-reservations` |
 
 ---
 
