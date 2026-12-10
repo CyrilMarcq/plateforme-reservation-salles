@@ -2,7 +2,12 @@ const formulaire = document.getElementById("recherche");
 const message = document.getElementById("message");
 const resultats = document.getElementById("resultats");
 
-function afficherSalle(room) {
+const DELAI_SAISIE_MS = 300;
+let numeroRecherche = 0;
+let controleurEnCours = null;
+let minuteur = null;
+
+function creerCarteSalle(room) {
   const card = document.createElement("article");
   card.className = "room";
   const title = document.createElement("h3");
@@ -14,40 +19,80 @@ function afficherSalle(room) {
   const description = document.createElement("p");
   description.textContent = room.description;
   card.append(title, capacity, location, description);
-  resultats.appendChild(card);
+  return card;
 }
 
-async function rechercher(event) {
-  event.preventDefault();
-  resultats.innerHTML = "";
-  message.textContent = "Recherche en cours...";
+function afficher(texte, salles) {
+  message.textContent = texte;
+  resultats.replaceChildren(...(salles || []).map(creerCarteSalle));
+}
 
+function lireCriteres() {
   const params = new URLSearchParams();
   new FormData(formulaire).forEach(function(valeur, cle) {
     if (valeur !== "") {
       params.append(cle, valeur);
     }
   });
+  return params;
+}
+
+async function rechercher() {
+  clearTimeout(minuteur);
+  numeroRecherche += 1;
+  const numero = numeroRecherche;
+
+  if (controleurEnCours) {
+    controleurEnCours.abort();
+  }
+
+  if (!formulaire.checkValidity()) {
+    controleurEnCours = null;
+    afficher("Un filtre est incomplet ou invalide : verifiez la date, les heures et la capacite.");
+    return;
+  }
+
+  controleurEnCours = new AbortController();
+  afficher("Recherche en cours...");
 
   try {
-    const response = await fetch("/api/rooms/available?" + params.toString());
+    const response = await fetch("/api/rooms/available?" + lireCriteres().toString(), {
+      signal: controleurEnCours.signal
+    });
     const data = await response.json();
 
+    if (numero !== numeroRecherche) {
+      return;
+    }
+
     if (!response.ok) {
-      message.textContent = (data.details || [data.error]).join(" ");
-      return;
+      afficher((data.details || [data.error]).join(" "));
+    } else if (data.length === 0) {
+      afficher("Aucune salle disponible pour ces criteres.");
+    } else {
+      afficher(data.length + " salle(s) disponible(s).", data);
     }
-
-    if (data.length === 0) {
-      message.textContent = "Aucune salle disponible pour ces criteres.";
-      return;
-    }
-
-    message.textContent = data.length + " salle(s) disponible(s).";
-    data.forEach(afficherSalle);
   } catch (error) {
-    message.textContent = "Impossible de contacter le serveur.";
+    if (error.name !== "AbortError" && numero === numeroRecherche) {
+      afficher("Impossible de contacter le serveur.");
+    }
   }
 }
 
-formulaire.addEventListener("submit", rechercher);
+function programmerRecherche() {
+  numeroRecherche += 1;
+  afficher("Recherche en cours...");
+  clearTimeout(minuteur);
+  minuteur = setTimeout(rechercher, DELAI_SAISIE_MS);
+}
+
+formulaire.addEventListener("submit", function(event) {
+  event.preventDefault();
+  rechercher();
+});
+
+formulaire.addEventListener("input", programmerRecherche);
+formulaire.addEventListener("change", programmerRecherche);
+formulaire.addEventListener("reset", programmerRecherche);
+
+rechercher();
