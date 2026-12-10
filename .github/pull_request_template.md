@@ -19,7 +19,7 @@
 ## Vérifications de l'auteur
 
 - [ ] La branche est à jour avec `main`
-- [ ] `npm test` passe en local
+- [ ] `npm run check` et `npm test` passent en local
 - [ ] Des tests couvrent les règles métier et les cas limites ajoutés
 - [ ] Les messages de commit respectent la convention (voir `CONTRIBUTING.md`)
 - [ ] La documentation (README, COMPTE_RENDU) est à jour si nécessaire

@@ -1,5 +1,7 @@
 # Plateforme de reservation de salles
 
+[![CI](https://github.com/romdx59/plateforme-reservation-salles/actions/workflows/ci.yml/badge.svg)](https://github.com/romdx59/plateforme-reservation-salles/actions/workflows/ci.yml)
+
 Application pedagogique de gestion des salles d'un centre de formation.
 
 ## Environnement
@@ -16,6 +18,18 @@ npm start
 ```
 
 Ouvrir ensuite http://localhost:3000
+
+## Controles
+
+```bash
+npm run check
+npm test
+```
+
+- `npm run check` verifie la syntaxe de tous les fichiers JavaScript et la coherence des donnees (JSON valide, identifiants uniques, reservations valides et sans chevauchement).
+- `npm test` lance les tests automatises (`node:test`).
+
+Ces controles sont relances par GitHub Actions a chaque push et a chaque Pull Request vers `main`.
 
 ## API disponible
 
