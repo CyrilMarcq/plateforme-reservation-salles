@@ -232,7 +232,79 @@ La PR #5 a été fusionnée par Romain sans revue humaine. Seule la revue automa
 
 ## Mission 4 – Automatisation des contrôles
 
-_À compléter (workflow GitHub Actions, run en échec, run réussi)._
+**Mise en place :** PR [#7](https://github.com/romdx59/plateforme-reservation-salles/pull/7), fusionnée en [`8056f94`](https://github.com/romdx59/plateforme-reservation-salles/commit/8056f94) · **Workflow :** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) · **Historique des exécutions :** [onglet Actions](https://github.com/romdx59/plateforme-reservation-salles/actions/workflows/ci.yml)
+
+### Contrôles retenus
+
+L'application est en Node.js et **n'a aucune dépendance externe**. Les contrôles n'utilisent donc que ce que fournit Node, sans outil supplémentaire à installer ni à maintenir.
+
+| Étape du workflow | Commande | Ce qui est vérifié | Pourquoi ce contrôle |
+|---|---|---|---|
+| Syntaxe | `npm run check` ([`scripts/verifier.js`](scripts/verifier.js)) | `node --check` sur **tous** les fichiers `.js` du dépôt | Les fichiers de `public/` (`app.js`, `recherche.js`, `reservations.js`) ne sont chargés par aucun test : une erreur de syntaxe y casserait l'interface sans être détectée autrement. |
+| Cohérence des données | `npm run check` | `data/*.json` est un JSON valide, identifiants uniques, capacités entières positives, chaque réservation valide (salle existante, date réelle, heures, e-mail), **aucune réservation en chevauchement** | L'API écrit dans `data/reservations.json` : un fichier abîmé ou une réservation de test commitée par erreur casserait l'application. Le script réutilise les règles de `src/reservations.js` et `src/disponibilites.js` au lieu d'en écrire d'autres. |
+| Tests automatisés | `npm test` | 73 tests `node:test` : règles métier de la recherche et des réservations, routes HTTP, comparaison avec un calcul de référence | Détecter les régressions sur les règles métier, au cœur du sujet. |
+| Versions de Node | matrice `20` et `22` | Les contrôles sont exécutés sur les deux versions | Le `package.json` annonce `"node": ">=20"` : on vérifie la version minimale et une version plus récente. |
+
+La syntaxe est vérifiée **avant** de charger le code : une erreur de syntaxe produit un message clair (« Syntaxe invalide dans src/disponibilites.js ») au lieu d'un plantage du script.
+
+**Contrôles écartés :**
+- **ESLint** ajouterait une dépendance et une configuration à maintenir, pour un gain limité sur un projet de cette taille.
+- **Une mesure de couverture** n'est pas fiable sur la partie navigateur, qui n'est pas testée automatiquement.
+
+### Déclenchement
+
+```yaml
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+```
+
+- **À chaque push, sur toutes les branches :** le développeur est prévenu dès qu'il pousse, avant même d'ouvrir une Pull Request.
+- **À chaque Pull Request vers `main` :** le résultat s'affiche dans la PR, à côté du bouton de fusion. C'est ce résultat que la protection de `main` exige (mission 5).
+- **Manuellement** (`workflow_dispatch`) : depuis l'onglet Actions, pour relancer les contrôles sans nouveau commit.
+
+`permissions: contents: read` limite les droits du workflow à la lecture du code. `concurrency` annule un run devenu inutile quand un nouveau commit est poussé sur la même branche.
+
+Les mêmes commandes sont lancées en local avant chaque push (`npm run check` puis `npm test`), comme le prévoient `CONTRIBUTING.md` et le modèle de PR.
+
+### Démonstration : anomalie détectée, échec, puis retour à un état valide
+
+La démonstration a été faite sur une branche dédiée, `demo/anomalie-ci`, avec la PR [#9](https://github.com/romdx59/plateforme-reservation-salles/pull/9).
+
+| Étape | Commit | Résultat de la CI |
+|---|---|---|
+| 1. Anomalie volontaire : dans `creneauxSeChevauchent`, les deux `<` remplacés par `<=` (deux créneaux qui se touchent sont alors considérés en conflit) | [`43fe415`](https://github.com/romdx59/plateforme-reservation-salles/commit/43fe415) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
+| 2. Correction **incomplète** : seule la première comparaison est rétablie, `debutB <= finA` reste | [`16a2c48`](https://github.com/romdx59/plateforme-reservation-salles/commit/16a2c48) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
+| 3. Commit erroné : le compte rendu est ajouté sur la branche de démo, la ligne fautive n'est pas modifiée | [`18b9bc0`](https://github.com/romdx59/plateforme-reservation-salles/commit/18b9bc0) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
+| 4. Correction complète : `return debutA < finB && debutB < finA;` (le compte rendu est aussi retiré de la branche) | [`87a97df`](https://github.com/romdx59/plateforme-reservation-salles/commit/87a97df) | ✅ **Succès** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
+
+**Déclenchement automatique :** chaque run a été lancé par le simple `git push`, sans action manuelle.
+
+**Détection de l'anomalie :** `npm run check` passe (la syntaxe et les données sont correctes), mais `npm test` signale **6 tests en échec sur 73** :
+
+- `creneauxSeChevauchent autorise deux créneaux qui se touchent`
+- `une salle libérée juste avant le créneau est disponible`
+- `une heure de début seule cherche jusqu'à la fin de la journée`
+- `une heure de fin seule cherche depuis le début de la journée`
+- `la recherche donne le même résultat qu'un calcul minute par minute, quels que soient les filtres renseignés`
+- `accepte un créneau qui commence à la fin d'un autre` (tests de la gestion des réservations)
+
+Comme la gestion des réservations réutilise la règle de chevauchement de la recherche, une seule ligne modifiée casse **les deux évolutions**, et les tests des deux côtés le détectent.
+
+**Échec du processus :** l'étape « Lancer les tests » se termine avec un code d'erreur, le run est marqué en échec sous Node 20 et Node 22, et la PR #9 affiche une croix rouge à côté du bouton de fusion.
+
+**Une correction incomplète est refusée :** la première correction (`16a2c48`) ne rétablissait qu'une des deux comparaisons. Elle semblait suffisante à la relecture rapide du diff, mais la CI est restée en échec : `debutB <= finA` suffit encore à considérer comme conflictuels deux créneaux qui se suivent. C'est précisément le rôle d'un contrôle automatique : ne pas se fier à l'impression que le problème est réglé.
+
+**Retour à un état valide :** après la correction complète (`87a97df`), un nouveau run se lance automatiquement et réussit (73 tests sur 73). La branche `demo/anomalie-ci` est alors identique à `main`. La PR #9 a ensuite été fermée sans fusion : elle ne servait qu'à la démonstration et n'apportait aucune modification à intégrer. _(à confirmer une fois la PR fermée)_
+
+### Limites
+
+- La CI **signale** un échec, mais ne **bloque** pas la fusion à elle seule : c'est la protection de `main` qui rend le succès obligatoire (mission 5).
+- Le comportement de l'interface (actualisation de la recherche à la saisie, formulaires de réservation) n'est pas testé automatiquement : il faudrait un outil de test de navigateur (Playwright, par exemple).
+- Les tests vérifient les règles telles qu'elles ont été décidées. Une règle mal choisie passe la CI, comme la capacité « exacte » corrigée lors de la revue de la PR #3.
 
 ## Mission 5 – Sécurisation du processus
 
@@ -254,6 +326,7 @@ _À compléter (tag, Release GitHub, stratégie SemVer)._
 | La recherche affichait parfois de faux résultats alors que tous les tests de l'API passaient | Résultats non rafraîchis après modification d'un filtre, réponses arrivant dans le désordre, capacités comme `0x10` acceptées. | Actualisation automatique, réponses obsolètes ignorées, lecture stricte de la capacité, test de comparaison avec un calcul de référence. |
 | Règle de capacité changée deux fois | Passage à une capacité exacte, puis retour à une capacité minimale à la demande du relecteur (PR #3). | Règle finale : capacité minimale, salles triées de la plus petite à la plus grande. |
 | Les deux premières fusions n'indiquent pas le numéro de leur PR dans `git log` | Le titre par défaut de GitHub a été remplacé par « approuve : Modification validée ». | Ces commits correspondent aux PR #1 et #2. Ensuite, le titre par défaut est conservé (voir la fusion de la PR #3). |
+| Le compte rendu de la mission 4 s'est retrouvé sur la branche de démonstration de la CI | Un `git commit -am` sur `demo/anomalie-ci` a inclus `COMPTE_RENDU.md`, modifié mais pas encore commité sur une autre branche (les modifications non commitées suivent le changement de branche). | Fichier retiré de la branche de démo par un nouveau commit (`87a97df`), puis récupéré sur `docs/compte-rendu-mission-4` avec `git checkout 18b9bc0 -- COMPTE_RENDU.md`. Depuis : `git status` avant de changer de branche, et `git add` fichier par fichier plutôt que `-a`. |
 
 ## Analyse et justification
 
