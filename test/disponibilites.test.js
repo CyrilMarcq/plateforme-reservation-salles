@@ -123,19 +123,26 @@ test("une salle libérée juste avant le créneau est disponible", function() {
   assert.deepEqual(noms(salles), ["Pixel", "Atlas", "Horizon"]);
 });
 
-test("la capacité demandée doit correspondre exactement", function() {
+test("la capacité demandée est un minimum", function() {
   const salles = rechercherSallesDisponibles(rooms, reservations, {
     date: "2026-11-11", start: "10:00", end: "11:00", capacity: "12"
   });
-  assert.deepEqual(noms(salles), ["Atlas"]);
+  assert.deepEqual(noms(salles), ["Atlas", "Horizon"]);
 });
 
-test("une capacité voisine de celle d'une salle ne la sélectionne pas", function() {
+test("une capacité sans salle de taille exacte propose les salles plus grandes, la plus petite en premier", function() {
+  const salles = rechercherSallesDisponibles(rooms, reservations, {
+    date: "2026-11-11", start: "10:00", end: "11:00", capacity: "10"
+  });
+  assert.deepEqual(noms(salles), ["Atlas", "Horizon"]);
+});
+
+test("la capacité est appliquée exactement à la limite", function() {
   const criteres = { date: "2026-11-11", start: "10:00", end: "11:00" };
   assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: "24" })), ["Horizon"]);
-  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: "23" })), []);
+  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: "23" })), ["Horizon"]);
   assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: "25" })), []);
-  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: " 12 " })), ["Atlas"]);
+  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { ...criteres, capacity: " 12 " })), ["Atlas", "Horizon"]);
 });
 
 test("une capacité stockée en texte est comparée comme un nombre", function() {
@@ -155,8 +162,8 @@ test("sans aucun filtre, toutes les salles sont proposées", function() {
 });
 
 test("la capacité seule filtre sans tenir compte des réservations", function() {
-  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { capacity: "12" })), ["Atlas"]);
-  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { capacity: "10" })), []);
+  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { capacity: "12" })), ["Atlas", "Horizon"]);
+  assert.deepEqual(noms(rechercherSallesDisponibles(rooms, reservations, { capacity: "13" })), ["Horizon"]);
 });
 
 test("la date seule ne garde que les salles libres toute la journée", function() {

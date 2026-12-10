@@ -18,10 +18,10 @@ test.after(function() {
 });
 
 test("GET /api/rooms/available renvoie les salles libres", async function() {
-  const response = await fetch(baseUrl + "/api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=24");
+  const response = await fetch(baseUrl + "/api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=10");
   assert.equal(response.status, 200);
   const salles = await response.json();
-  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Horizon"]);
+  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Horizon", "Agora"]);
 });
 
 test("GET /api/rooms/available renvoie 400 si les critères sont invalides", async function() {
@@ -39,10 +39,10 @@ test("GET /api/rooms/available refuse une capacité en hexadécimal ou en notati
 });
 
 test("GET /api/rooms/available accepte un seul filtre", async function() {
-  const response = await fetch(baseUrl + "/api/rooms/available?capacity=12");
+  const response = await fetch(baseUrl + "/api/rooms/available?capacity=25");
   assert.equal(response.status, 200);
   const salles = await response.json();
-  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Atlas"]);
+  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Agora"]);
 });
 
 test("GET /api/rooms/available sans filtre renvoie toutes les salles", async function() {

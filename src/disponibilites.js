@@ -122,14 +122,14 @@ function rechercherSallesDisponibles(rooms, reservations, criteres) {
   }
 
   const { date, start, end, capacity } = normaliserCriteres(criteres);
-  const capaciteDemandee = capacity ? lireCapacite(capacity) : null;
+  const capaciteMinimale = capacity ? lireCapacite(capacity) : 0;
   const filtreSurCreneau = Boolean(date || start || end);
   const debut = start ? enMinutes(start) : DEBUT_JOURNEE;
   const fin = end ? enMinutes(end) : FIN_JOURNEE;
 
   return rooms
     .filter(function(room) {
-      if (capaciteDemandee !== null && Number(room.capacity) !== capaciteDemandee) {
+      if (Number(room.capacity) < capaciteMinimale) {
         return false;
       }
       return !filtreSurCreneau || salleEstLibre(room.id, reservations, date, debut, fin);

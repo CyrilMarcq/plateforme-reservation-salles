@@ -25,11 +25,11 @@ function reference(rooms, reservations, criteres) {
   const aucunCreneau = !criteres.date && !criteres.start && !criteres.end;
   const debut = criteres.start ? minutes(criteres.start) : 0;
   const fin = criteres.end ? minutes(criteres.end) : 24 * 60;
-  const capacite = criteres.capacity ? Number(criteres.capacity) : null;
+  const capacite = criteres.capacity ? Number(criteres.capacity) : 0;
 
   return rooms
     .filter(function(room) {
-      if (capacite !== null && room.capacity !== capacite) {
+      if (room.capacity < capacite) {
         return false;
       }
       if (aucunCreneau) {
