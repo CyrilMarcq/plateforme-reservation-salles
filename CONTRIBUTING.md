@@ -89,8 +89,11 @@ Ces règles sont imposées techniquement par GitHub (*Settings → Branches / Ru
 - branche à jour avec `main` obligatoire ;
 - push forcé et suppression de `main` interdits.
 
-Les contrôles sont aussi lancés en local avant chaque push :
+Les contrôles sont aussi lancés en local avant chaque push, avec les mêmes commandes que la CI :
 
 ```bash
+npm run check
 npm test
 ```
+
+La CI (`.github/workflows/ci.yml`) les relance automatiquement à chaque push et à chaque Pull Request vers `main`, sous Node 20 et Node 22.
