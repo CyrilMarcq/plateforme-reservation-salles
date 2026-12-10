@@ -2,9 +2,11 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { rechercherSallesDisponibles } = require("./src/disponibilites");
+const { traiterReservations } = require("./src/api-reservations");
 
 const PORT = 3000;
 const ROOT = __dirname;
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const PUBLIC_DIR = path.join(ROOT, "public");
 
 const CONTENT_TYPES = {
@@ -14,8 +16,13 @@ const CONTENT_TYPES = {
 };
 
 function readData(filename) {
-  const file = path.join(ROOT, "data", filename);
+  const file = path.join(DATA_DIR, filename);
   return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function writeData(filename, data) {
+  const file = path.join(DATA_DIR, filename);
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
 }
 
 function sendJson(res, status, data) {
@@ -86,10 +93,14 @@ const server = http.createServer(function(req, res) {
   }
 
   if (url.pathname.startsWith("/api/reservations")) {
-    return sendJson(res, 501, {
-      error: "Fonctionnalite non implementee",
-      message: "La gestion des reservations reste a developper."
-    });
+    return traiterReservations(req, url, { lire: readData, ecrire: writeData })
+      .then(function(reponse) {
+        sendJson(res, reponse.statut, reponse.corps);
+      })
+      .catch(function(erreur) {
+        console.error(erreur);
+        sendJson(res, 500, { error: "Erreur interne du serveur" });
+      });
   }
 
   if (req.method === "GET" && !url.pathname.startsWith("/api/") && servePublicFile(res, url.pathname)) {

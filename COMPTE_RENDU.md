@@ -90,7 +90,7 @@ git log --oneline --author="LohanCode"
 
 #### Vérifications automatisées
 
-`npm test` exécute **37 tests** (`node:test`, sans dépendance externe) :
+La recherche est couverte par **37 tests** (`node:test`, sans dépendance externe), exécutés par `npm test` :
 
 - **Règles métier :** validation de chaque filtre, chevauchement partiel, total ou bord à bord, filtres seuls ou combinés, capacité à la limite (23, 24, 25 pour une salle de 24 places), données mal formées.
 - **Route HTTP :** le serveur est démarré sur un port libre, puis on vérifie les réponses `200` et `400`, les fichiers statiques servis et le refus d'un chemin hors du dossier `public/`.
@@ -113,11 +113,49 @@ Limite connue : le comportement de la page (actualisation à la saisie, réponse
 
 ### Évolution 2 – Gestion des réservations (Lohan)
 
-**Branche :** `feature/gestion-reservations` · **Pull Request :** _#… (à compléter)_
+**Branche :** `feature/gestion-reservations` · **Pull Request :** [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5)
 
-_À compléter par Lohan : routes réalisées (création, modification, annulation), règles métier (refus des chevauchements, validation des champs, salle existante, réservation introuvable…), cas limites, tests et liste des commits._
+Depuis la page d'accueil, un formulaire permet de créer une réservation. Chaque réservation de la liste peut être modifiée (le formulaire se remplit avec ses valeurs) ou annulée (après confirmation). Les erreurs renvoyées par l'API sont affichées sous le formulaire.
 
-Point de cohérence entre les deux évolutions : la recherche relit `data/reservations.json` à chaque appel, donc une réservation créée, modifiée ou annulée est immédiatement prise en compte. _Préciser si l'annulation supprime la réservation ou la marque comme annulée, et si la fonction `creneauxSeChevauchent` de `src/disponibilites.js` est réutilisée pour refuser les chevauchements._
+| Route | Rôle | Réponses |
+|---|---|---|
+| `POST /api/reservations` | Créer | 201, 400, 409 |
+| `PUT /api/reservations/:id` | Modifier | 200, 400, 404, 409 |
+| `DELETE /api/reservations/:id` | Annuler | 200, 404 |
+
+400 : données invalides, JSON mal formé ou identifiant non numérique · 404 : réservation inconnue · 405 : méthode non prévue · 409 : créneau déjà pris.
+
+**Règles métier et cas limites**
+
+- Tous les champs sont obligatoires ; un intitulé composé uniquement d'espaces est refusé ; l'intitulé fait 100 caractères au plus.
+- La salle (`roomId`, entier) doit exister.
+- La date doit exister : `2026-02-30` est refusée, le 29 février n'est accepté que les années bissextiles.
+- Les heures sont au format `HH:MM` et la fin est strictement après le début.
+- Le contact doit être une adresse e-mail.
+- Une salle ne peut pas avoir deux réservations qui se chevauchent le même jour. Deux créneaux qui se suivent (09:00-12:00 puis 12:00-14:00) sont acceptés.
+- Lors d'une modification, la réservation n'est pas considérée en conflit avec elle-même.
+- Les champs inconnus sont ignorés : impossible d'imposer un `id`.
+
+**Choix techniques**
+
+| Choix | Raison |
+|---|---|
+| Règles métier dans `src/reservations.js`, sous forme de fonctions qui renvoient un nouveau tableau | Testables sans serveur ni fichier ; `data/reservations.json` n'est réécrit que si toutes les vérifications passent. |
+| Routes dans `src/api-reservations.js` | `server.js` ne contient qu'un appel, ce qui limite les zones modifiées en commun avec la recherche. |
+| Réutilisation de `estDateValide`, `estHeureValide` et `creneauxSeChevauchent` de `src/disponibilites.js` | Une seule définition du chevauchement pour la recherche et la réservation : les deux évolutions ne peuvent pas diverger. |
+| Nouvel identifiant = plus grand identifiant + 1 | Le nombre de réservations + 1 donnerait un doublon après une annulation. |
+| Annulation = suppression | Le créneau redevient immédiatement disponible dans la recherche. |
+| Dossier de données configurable (`DATA_DIR`) | Les tests travaillent sur une copie temporaire et ne modifient jamais `data/`. |
+| Interface dans `public/reservations.js` | Le code de la page d'accueil et celui de la recherche ne sont pas modifiés. |
+
+**Vérifications automatisées** (`npm test`)
+
+- `test/reservations.test.js` : 26 tests sur les règles métier et les cas limites.
+- `test/api.test.js` : 10 tests sur les routes (codes de réponse, enregistrement, routes du projet de départ toujours disponibles), sur une copie temporaire des données.
+
+Avec les tests de la recherche, `npm test` exécute 73 tests.
+
+**Traçabilité** : commits `feat`, `test`, `refactor` et `docs` de Lohan sur `feature/gestion-reservations` (`git log --author="Lohan"`).
 
 ## Mission 3 – Collaboration et intégration
 
@@ -141,11 +179,14 @@ Chaque membre relit le travail de l'autre : Lohan relit les PR de Romain, Romain
 |---|---|---|---|---|
 | [#1](https://github.com/romdx59/plateforme-reservation-salles/pull/1) – organisation du développement | Romain | Lohan | _à compléter (commentaires éventuels)_ | Fusionnée : [`459f72e`](https://github.com/romdx59/plateforme-reservation-salles/commit/459f72e) |
 | [#2](https://github.com/romdx59/plateforme-reservation-salles/pull/2) – version de Node dans `engines` | Romain | Lohan | _à compléter_ | Fusionnée : [`5c39fec`](https://github.com/romdx59/plateforme-reservation-salles/commit/5c39fec) |
-| [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) – recherche de disponibilités | Romain | Lohan | 2 observations de Lohan sur des lignes du diff, corrigées par 2 commits (détail ci-dessous) | Fusionnée : [`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded) |
-| _#…_ – gestion des réservations | Lohan | Romain | _à compléter_ | _à compléter_ |
+| [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) – recherche de disponibilités | Romain | Lohan | *Request changes* avec 2 observations sur des lignes du diff, corrigées par 2 commits (détail ci-dessous), puis approbation | Fusionnée : [`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded) |
+| [#4](https://github.com/romdx59/plateforme-reservation-salles/pull/4) – compte rendu des missions 2 et 3 | Romain | Lohan | _à compléter_ | Fusionnée : [`f1c0360`](https://github.com/romdx59/plateforme-reservation-salles/commit/f1c0360) |
+| [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5) – gestion des réservations | Lohan | Romain | Deux conflits résolus sur la branche (voir « Gestion des conflits ») ; _revue à compléter_ | _à compléter_ |
 | _#…_ – contribution refusée | _…_ | _…_ | _à compléter : motif du refus_ | Fermée sans fusion |
 
 #### Exemple détaillé : revue de la PR #3
+
+Lohan a conclu sa revue par *Request changes* avec deux observations :
 
 | Observation de Lohan | Correction | Commit |
 |---|---|---|
@@ -154,19 +195,36 @@ Chaque membre relit le travail de l'autre : Lohan relit les PR de Romain, Romain
 
 Cette revue a modifié une règle métier : la règle « capacité exacte », couverte par des tests qui passaient, a été jugée incorrecte du point de vue de l'utilisateur. Les tests vérifient que le code fait ce qui a été décidé ; la revue vérifie que ce qui a été décidé est juste.
 
-_À compléter : capture ou lien de la revue « Request changes » si elle a été utilisée, puis de l'approbation._
+Romain a répondu à chaque observation, puis Lohan a approuvé et fusionné la PR par un *merge commit* ([`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded)).
 
-### Gestion d'un conflit
+### Gestion des conflits
 
-_Section à compléter après la démonstration. Déroulé prévu :_
+#### Conflit 1 : code de la recherche et des réservations
 
-- **Origine :** les deux évolutions sont développées en parallèle à partir du même état de `main` et modifient les mêmes zones : le bloc qui renvoyait `501` dans `server.js`, le haut de `<main>` dans `public/index.html` et la section « API disponible » du `README.md`.
-- **Détection :** la PR [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) (recherche) est fusionnée en premier ; GitHub signale alors sur la PR _#…_ (gestion des réservations) : *This branch has conflicts that must be resolved*.
-- **Résolution :** en local, sur `feature/gestion-reservations`, par `git merge origin/main`. Résolution en local plutôt que dans l'éditeur web de GitHub, pour pouvoir lancer `npm test` avant de valider.
-- **Choix de résolution :** les deux contributions sont complémentaires, aucune ne remplace l'autre. Les deux sont donc conservées : les routes de réservation remplacent la réponse `501`, la route de recherche est gardée ; les deux blocs sont présents sur l'accueil ; les deux routes figurent dans le README. `npm test` est relancé pour vérifier que la recherche et la gestion fonctionnent ensemble.
-- **Trace dans l'historique :** commit de fusion _`…` (lien à compléter)_, dont le message liste les fichiers en conflit et justifie la résolution. Pas de *rebase*, de *squash* ni de *push --force*, qui auraient effacé cette trace.
+Les deux évolutions ont été développées en parallèle à partir du même `main`. Elles modifiaient toutes les deux :
+
+- le début de `server.js` : import de la recherche, `PUBLIC_DIR` et `CONTENT_TYPES` pour servir les fichiers statiques (Romain) ; import de l'API des réservations et `DATA_DIR` (Lohan) ;
+- la liste « API disponible » du `README.md`.
+
+Après la fusion de la PR #3, l'intégration de `main` dans `feature/gestion-reservations` (`git merge origin/main`) a provoqué un conflit dans ces deux fichiers.
+
+**Résolution :** les modifications étaient complémentaires, pas contradictoires. Dans `server.js`, les deux imports et toutes les constantes ont été conservés. Dans le README, la liste contient les routes des deux évolutions, suivie de la section détaillée de la recherche et d'une section sur la gestion des réservations. `npm test` a ensuite été relancé : 73 tests réussis.
+
+**Trace :** commit de fusion [`90c464c`](https://github.com/romdx59/plateforme-reservation-salles/commit/90c464c) (« merge: intégrer la recherche de disponibilités et résoudre les conflits dans server.js et README.md »), visible avec `git log --graph`.
+
+#### Conflit 2 : compte rendu rédigé en parallèle
+
+Pendant la revue de la PR #5, la PR #4 (compte rendu des missions 2 et 3, rédigé par Romain) a été fusionnée dans `main`. Les deux branches avaient rempli les mêmes sections de `COMPTE_RENDU.md` : GitHub a refusé la fusion de la PR #5 (*We couldn't merge this pull request*).
+
+**Résolution :** `git merge origin/main` sur `feature/gestion-reservations`. Les deux versions étaient complémentaires : chacun avait détaillé sa propre évolution et laissé l'autre « à compléter ». Ont été conservés : la description de l'évolution 1 et le processus de revue venant de `main`, la description de l'évolution 2 et le récit du premier conflit venant de la branche de Lohan. Les passages « à compléter » devenus obsolètes ont été supprimés. `npm test` a été relancé avant de valider.
+
+**Trace :** commit de fusion _`…` (identifiant à compléter après le commit)_.
 
 Visualisation : `git log --oneline --graph --all`
+
+### Revue de la PR de gestion des réservations
+
+_À compléter._
 
 ## Mission 4 – Automatisation des contrôles
 
