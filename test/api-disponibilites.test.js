@@ -18,10 +18,10 @@ test.after(function() {
 });
 
 test("GET /api/rooms/available renvoie les salles libres", async function() {
-  const response = await fetch(baseUrl + "/api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=10");
+  const response = await fetch(baseUrl + "/api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=24");
   assert.equal(response.status, 200);
   const salles = await response.json();
-  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Horizon", "Agora"]);
+  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Horizon"]);
 });
 
 test("GET /api/rooms/available renvoie 400 si les critères sont invalides", async function() {
@@ -31,9 +31,24 @@ test("GET /api/rooms/available renvoie 400 si les critères sont invalides", asy
   assert.ok(body.details.length > 0);
 });
 
-test("GET /api/rooms/available renvoie 400 si la date manque", async function() {
-  const response = await fetch(baseUrl + "/api/rooms/available?start=10:00&end=11:00");
-  assert.equal(response.status, 400);
+test("GET /api/rooms/available refuse une capacité en hexadécimal ou en notation scientifique", async function() {
+  for (const capacity of ["0x10", "1e1"]) {
+    const response = await fetch(baseUrl + "/api/rooms/available?date=2026-11-10&start=10:00&end=11:00&capacity=" + capacity);
+    assert.equal(response.status, 400, "capacité " + capacity);
+  }
+});
+
+test("GET /api/rooms/available accepte un seul filtre", async function() {
+  const response = await fetch(baseUrl + "/api/rooms/available?capacity=12");
+  assert.equal(response.status, 200);
+  const salles = await response.json();
+  assert.deepEqual(salles.map(function(salle) { return salle.name; }), ["Atlas"]);
+});
+
+test("GET /api/rooms/available sans filtre renvoie toutes les salles", async function() {
+  const response = await fetch(baseUrl + "/api/rooms/available");
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).length, 4);
 });
 
 test("la page de recherche et ses fichiers sont servis", async function() {
