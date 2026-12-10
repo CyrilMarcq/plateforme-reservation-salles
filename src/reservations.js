@@ -1,5 +1,5 @@
-const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FORMAT_HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const { estDateValide, estHeureValide, creneauxSeChevauchent } = require("./disponibilites");
+
 const FORMAT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TITRE_MAX = 100;
 
@@ -9,26 +9,6 @@ class ErreurReservation extends Error {
     this.statut = statut;
     this.details = details || [];
   }
-}
-
-function estDateValide(texte) {
-  if (typeof texte !== "string" || !FORMAT_DATE.test(texte)) {
-    return false;
-  }
-  const [annee, mois, jour] = texte.split("-").map(Number);
-  const date = new Date(Date.UTC(annee, mois - 1, jour));
-
-  return date.getUTCFullYear() === annee
-    && date.getUTCMonth() === mois - 1
-    && date.getUTCDate() === jour;
-}
-
-function estHeureValide(texte) {
-  return typeof texte === "string" && FORMAT_HEURE.test(texte);
-}
-
-function seChevauchent(debutA, finA, debutB, finB) {
-  return debutA < finB && debutB < finA;
 }
 
 function estTexteRempli(texte) {
@@ -93,7 +73,7 @@ function verifierDisponibilite(reservation, reservations, idIgnore) {
     return autre.id !== idIgnore
       && autre.roomId === reservation.roomId
       && autre.date === reservation.date
-      && seChevauchent(reservation.start, reservation.end, autre.start, autre.end);
+      && creneauxSeChevauchent(reservation.start, reservation.end, autre.start, autre.end);
   });
   if (conflit) {
     throw new ErreurReservation(409, "La salle est déjà réservée sur ce créneau", [
