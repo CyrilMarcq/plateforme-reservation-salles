@@ -17,11 +17,26 @@
       <div id="rooms" class="grid">Chargement...</div>
     </section>
     <section>
+      <h2 id="titre-formulaire">Nouvelle réservation</h2>
+      <form id="formulaire-reservation">
+        <label>Salle <select name="roomId" required></select></label>
+        <label>Intitulé <input name="title" maxlength="100" required></label>
+        <label>Date <input type="date" name="date" required></label>
+        <label>Début <input type="time" name="start" required></label>
+        <label>Fin <input type="time" name="end" required></label>
+        <label>Contact du responsable <input type="email" name="contact" required></label>
+        <button type="submit">Enregistrer</button>
+        <button type="button" id="abandonner-modification" hidden>Abandonner la modification</button>
+      </form>
+      <p id="message-reservation" role="alert"></p>
+    </section>
+    <section>
       <h2>Reservations existantes</h2>
       <div id="reservations">Chargement...</div>
     </section>
   </main>
   <footer>Projet pedagogique - Version initiale</footer>
   <script src="/app.js"></script>
+  <script src="/reservations.js"></script>
 </body>
 </html>
