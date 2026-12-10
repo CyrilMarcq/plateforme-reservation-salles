@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recherche de disponibilites</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Centre de formation</h1>
+    <p>Recherche de salles disponibles</p>
+  </header>
+  <main>
+    <section>
+      <h2>Vos besoins</h2>
+      <form id="recherche">
+        <p>
+          <label for="date">Date</label><br>
+          <input type="date" id="date" name="date" required>
+        </p>
+        <p>
+          <label for="start">Heure de debut</label><br>
+          <input type="time" id="start" name="start" required>
+        </p>
+        <p>
+          <label for="end">Heure de fin</label><br>
+          <input type="time" id="end" name="end" required>
+        </p>
+        <p>
+          <label for="capacity">Nombre de personnes</label><br>
+          <input type="number" id="capacity" name="capacity" min="1" step="1">
+        </p>
+        <button type="submit">Rechercher</button>
+      </form>
+    </section>
+    <section>
+      <h2>Salles disponibles</h2>
+      <p id="message" class="muted">Renseignez vos criteres puis lancez la recherche.</p>
+      <div id="resultats" class="grid"></div>
+    </section>
+    <p><a href="/">Retour a l'accueil</a></p>
+  </main>
+  <footer>Projet pedagogique</footer>
+  <script src="/recherche.js"></script>
+</body>
+</html>
