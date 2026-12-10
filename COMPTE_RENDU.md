@@ -29,8 +29,8 @@ Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md). Résum�
 
 1. Fork du projet enseignant vers `romdx59/plateforme-reservation-salles`, partenaire ajouté comme *collaborator*.
 2. Configuration de l'identité Git de chaque membre.
-3. Ajout de `CONTRIBUTING.md`, du modèle `.github/pull_request_template.md` et de `.gitattributes` via une première Pull Request relue par le partenaire.
-4. Protection de la branche `main` (captures/paramètres : voir mission 5).
+3. Ajout de `CONTRIBUTING.md`, du modèle `.github/pull_request_template.md` et de `.gitattributes` via une première Pull Request ([#1](https://github.com/romdx59/plateforme-reservation-salles/pull/1)), fusionnée par le partenaire.
+4. Protection de la branche `main` : pas encore activée, elle fait l'objet de la mission 5.
 
 ---
 
@@ -40,7 +40,7 @@ Chaque évolution est développée par un seul membre, sur sa propre branche, et
 
 ```bash
 git log --oneline --author="Romain Desreumaux"
-git log --oneline --author="LohanCode"
+git log --oneline --author="Lohan Poulain"
 ```
 
 ### Évolution 1 – Recherche de disponibilités (Romain)
@@ -113,7 +113,7 @@ Limite connue : le comportement de la page (actualisation à la saisie, réponse
 
 ### Évolution 2 – Gestion des réservations (Lohan)
 
-**Branche :** `feature/gestion-reservations` · **Pull Request :** [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5)
+**Branche :** `feature/gestion-reservations` · **Pull Request :** [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5) · **Fusion :** [`61018bd`](https://github.com/romdx59/plateforme-reservation-salles/commit/61018bd)
 
 Depuis la page d'accueil, un formulaire permet de créer une réservation. Chaque réservation de la liste peut être modifiée (le formulaire se remplit avec ses valeurs) ou annulée (après confirmation). Les erreurs renvoyées par l'API sont affichées sous le formulaire.
 
@@ -171,22 +171,24 @@ Aucune modification n'est poussée directement sur `main`. Le cycle suivi pour c
 6. Après approbation, la PR est fusionnée par *merge commit*, avec le titre généré par GitHub (`Merge pull request #N from …`), qui conserve le numéro de la PR dans `git log`.
 7. Une contribution jugée non conforme est **refusée** : la PR est fermée sans fusion, avec un commentaire qui explique pourquoi.
 
-Chaque membre relit le travail de l'autre : Lohan relit les PR de Romain, Romain relit celles de Lohan.
+Règle retenue : chaque membre relit le travail de l'autre (Lohan les PR de Romain, Romain celles de Lohan). Le tableau ci-dessous montre dans quelle mesure elle a été appliquée.
 
 ### Traces des revues et des intégrations
 
 | PR | Auteur | Relecteur | Déroulé | Résultat |
 |---|---|---|---|---|
-| [#1](https://github.com/romdx59/plateforme-reservation-salles/pull/1) – organisation du développement | Romain | Lohan | _à compléter (commentaires éventuels)_ | Fusionnée : [`459f72e`](https://github.com/romdx59/plateforme-reservation-salles/commit/459f72e) |
-| [#2](https://github.com/romdx59/plateforme-reservation-salles/pull/2) – version de Node dans `engines` | Romain | Lohan | _à compléter_ | Fusionnée : [`5c39fec`](https://github.com/romdx59/plateforme-reservation-salles/commit/5c39fec) |
-| [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) – recherche de disponibilités | Romain | Lohan | *Request changes* avec 2 observations sur des lignes du diff, corrigées par 2 commits (détail ci-dessous), puis approbation | Fusionnée : [`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded) |
-| [#4](https://github.com/romdx59/plateforme-reservation-salles/pull/4) – compte rendu des missions 2 et 3 | Romain | Lohan | _à compléter_ | Fusionnée : [`f1c0360`](https://github.com/romdx59/plateforme-reservation-salles/commit/f1c0360) |
-| [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5) – gestion des réservations | Lohan | Romain | Deux conflits résolus sur la branche (voir « Gestion des conflits ») ; _revue à compléter_ | _à compléter_ |
+| [#1](https://github.com/romdx59/plateforme-reservation-salles/pull/1) – organisation du développement | Romain | — | Fusionnée par Lohan, sans revue enregistrée sur GitHub | Fusionnée : [`459f72e`](https://github.com/romdx59/plateforme-reservation-salles/commit/459f72e) |
+| [#2](https://github.com/romdx59/plateforme-reservation-salles/pull/2) – version de Node dans `engines` | Romain | — | Fusionnée par Lohan, sans revue enregistrée sur GitHub | Fusionnée : [`5c39fec`](https://github.com/romdx59/plateforme-reservation-salles/commit/5c39fec) |
+| [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) – recherche de disponibilités | Romain | Lohan | Revue envoyée avec l'option *Comment* : 2 observations sur des lignes du diff, corrigées par 2 commits (détail ci-dessous) ; pas d'approbation enregistrée | Fusionnée par Lohan : [`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded) |
+| [#4](https://github.com/romdx59/plateforme-reservation-salles/pull/4) – compte rendu des missions 2 et 3 | Romain | — | Fusionnée par Lohan, sans revue enregistrée sur GitHub | Fusionnée : [`f1c0360`](https://github.com/romdx59/plateforme-reservation-salles/commit/f1c0360) |
+| [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5) – gestion des réservations | Lohan | — | Deux conflits résolus sur la branche (voir « Gestion des conflits ») ; fusionnée par Romain, sans revue humaine (voir ci-dessous) | Fusionnée : [`61018bd`](https://github.com/romdx59/plateforme-reservation-salles/commit/61018bd) |
 | _#…_ – contribution refusée | _…_ | _…_ | _à compléter : motif du refus_ | Fermée sans fusion |
+
+**Constat :** toutes les modifications de `main` sont bien passées par une Pull Request (`git log --first-parent main` ne contient que des fusions de PR, après le commit initial de l'enseignant). En revanche, seule la PR #3 porte une revue sur GitHub. Les PR #1, #2, #4 et #5 ont été fusionnées sans revue enregistrée : sans protection de `main`, GitHub ne l'empêchait pas. La règle « une approbation avant la fusion » n'était donc qu'une convention. La mission 5 la rend obligatoire.
 
 #### Exemple détaillé : revue de la PR #3
 
-Lohan a conclu sa revue par *Request changes* avec deux observations :
+Lohan a formulé deux observations sur des lignes du diff, dans une revue envoyée avec l'option *Comment* ([voir la revue](https://github.com/romdx59/plateforme-reservation-salles/pull/3#pullrequestreview-6286803951)) :
 
 | Observation de Lohan | Correction | Commit |
 |---|---|---|
@@ -195,7 +197,7 @@ Lohan a conclu sa revue par *Request changes* avec deux observations :
 
 Cette revue a modifié une règle métier : la règle « capacité exacte », couverte par des tests qui passaient, a été jugée incorrecte du point de vue de l'utilisateur. Les tests vérifient que le code fait ce qui a été décidé ; la revue vérifie que ce qui a été décidé est juste.
 
-Romain a répondu à chaque observation, puis Lohan a approuvé et fusionné la PR par un *merge commit* ([`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded)).
+Romain a corrigé par deux commits, sans répondre aux commentaires sur GitHub. Lohan a ensuite fusionné la PR par un *merge commit* ([`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded)), sans approbation formelle (*Approve*). Pour une trace complète, il aurait fallu conclure la revue par *Request changes*, répondre à chaque commentaire en citant le commit de correction, puis approuver avant de fusionner, comme le prévoit le processus ci-dessus.
 
 ### Gestion des conflits
 
@@ -214,17 +216,19 @@ Après la fusion de la PR #3, l'intégration de `main` dans `feature/gestion-res
 
 #### Conflit 2 : compte rendu rédigé en parallèle
 
-Pendant la revue de la PR #5, la PR #4 (compte rendu des missions 2 et 3, rédigé par Romain) a été fusionnée dans `main`. Les deux branches avaient rempli les mêmes sections de `COMPTE_RENDU.md` : GitHub a refusé la fusion de la PR #5 (*We couldn't merge this pull request*).
+Alors que la PR #5 était ouverte, la PR #4 (compte rendu des missions 2 et 3, rédigé par Romain) a été fusionnée dans `main`. Les deux branches avaient rempli les mêmes sections de `COMPTE_RENDU.md` : GitHub a refusé la fusion de la PR #5 (*We couldn't merge this pull request*).
 
-**Résolution :** `git merge origin/main` sur `feature/gestion-reservations`. Les deux versions étaient complémentaires : chacun avait détaillé sa propre évolution et laissé l'autre « à compléter ». Ont été conservés : la description de l'évolution 1 et le processus de revue venant de `main`, la description de l'évolution 2 et le récit du premier conflit venant de la branche de Lohan. Les passages « à compléter » devenus obsolètes ont été supprimés. `npm test` a été relancé avant de valider.
+**Résolution :** par Romain, avec `git merge origin/main` sur `feature/gestion-reservations`. Les deux versions étaient complémentaires : chacun avait détaillé sa propre évolution et laissé l'autre « à compléter ». Ont été conservés : la description de l'évolution 1 et le processus de revue venant de `main`, la description de l'évolution 2 et le récit du premier conflit venant de la branche de Lohan. Les passages « à compléter » devenus obsolètes ont été supprimés. `npm test` a été relancé avant de valider.
 
-**Trace :** commit de fusion _`…` (identifiant à compléter après le commit)_.
+**Trace :** commit de fusion [`b12d493`](https://github.com/romdx59/plateforme-reservation-salles/commit/b12d493) (« merge: integrer main dans gestion-reservations et resoudre le conflit du compte rendu »), puis fusion de la PR #5 ([`61018bd`](https://github.com/romdx59/plateforme-reservation-salles/commit/61018bd)).
+
+Au même moment, Lohan avait résolu ce conflit de son côté. Son `git push` a été refusé (*fetch first*), car la branche distante contenait déjà la résolution de Romain. Sa version a été abandonnée au lieu d'être imposée par un `git push --force`, qui aurait effacé le travail de Romain. Deux personnes qui travaillent sur la même branche sans se prévenir font le travail en double.
 
 Visualisation : `git log --oneline --graph --all`
 
 ### Revue de la PR de gestion des réservations
 
-_À compléter._
+La PR #5 a été fusionnée par Romain sans revue humaine. Seule la revue automatique de Copilot avait été déclenchée, par un réglage du dépôt, et elle a échoué faute de quota. L'évolution 2 n'a donc été vérifiée que par ses 36 tests et par les essais manuels de son auteur. Comme pour les PR #1, #2 et #4, la protection de `main` (mission 5) aurait bloqué cette fusion tant qu'une approbation manquait.
 
 ## Mission 4 – Automatisation des contrôles
 
