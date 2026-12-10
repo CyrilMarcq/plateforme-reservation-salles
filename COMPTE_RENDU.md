@@ -30,7 +30,7 @@ Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md). Résum�
 1. Fork du projet enseignant vers `romdx59/plateforme-reservation-salles`, partenaire ajouté comme *collaborator*.
 2. Configuration de l'identité Git de chaque membre.
 3. Ajout de `CONTRIBUTING.md`, du modèle `.github/pull_request_template.md` et de `.gitattributes` via une première Pull Request ([#1](https://github.com/romdx59/plateforme-reservation-salles/pull/1)), fusionnée par le partenaire.
-4. Protection de la branche `main` : pas encore activée, elle fait l'objet de la mission 5.
+4. Protection de la branche `main` par une règle GitHub (*ruleset* `protection-main`), active depuis le 10/12/2026 : voir mission 5.
 
 ---
 
@@ -182,9 +182,13 @@ Règle retenue : chaque membre relit le travail de l'autre (Lohan les PR de Roma
 | [#3](https://github.com/romdx59/plateforme-reservation-salles/pull/3) – recherche de disponibilités | Romain | Lohan | Revue envoyée avec l'option *Comment* : 2 observations sur des lignes du diff, corrigées par 2 commits (détail ci-dessous) ; pas d'approbation enregistrée | Fusionnée par Lohan : [`0d7dded`](https://github.com/romdx59/plateforme-reservation-salles/commit/0d7dded) |
 | [#4](https://github.com/romdx59/plateforme-reservation-salles/pull/4) – compte rendu des missions 2 et 3 | Romain | — | Fusionnée par Lohan, sans revue enregistrée sur GitHub | Fusionnée : [`f1c0360`](https://github.com/romdx59/plateforme-reservation-salles/commit/f1c0360) |
 | [#5](https://github.com/romdx59/plateforme-reservation-salles/pull/5) – gestion des réservations | Lohan | — | Deux conflits résolus sur la branche (voir « Gestion des conflits ») ; fusionnée par Romain, sans revue humaine (voir ci-dessous) | Fusionnée : [`61018bd`](https://github.com/romdx59/plateforme-reservation-salles/commit/61018bd) |
-| _#…_ – contribution refusée | _…_ | _…_ | _à compléter : motif du refus_ | Fermée sans fusion |
+| [#6](https://github.com/romdx59/plateforme-reservation-salles/pull/6) – corrections du compte rendu | Lohan | — | Fusionnée par Romain, sans *Approve* enregistré | Fusionnée : [`bb50666`](https://github.com/romdx59/plateforme-reservation-salles/commit/bb50666) |
+| [#7](https://github.com/romdx59/plateforme-reservation-salles/pull/7) – intégration continue | Romain | — | Fusionnée par Lohan, sans revue enregistrée sur GitHub | Fusionnée : [`8056f94`](https://github.com/romdx59/plateforme-reservation-salles/commit/8056f94) |
+| [#8](https://github.com/romdx59/plateforme-reservation-salles/pull/8) – intégration continue (seconde version) | Lohan | Romain | **Contribution refusée** : doublon de la PR #7, déjà fusionnée, dont les contrôles étaient plus complets (`npm run check` vérifie aussi les données). Fermée par Romain, sans commentaire explicatif sur GitHub. | Fermée sans fusion |
+| [#9](https://github.com/romdx59/plateforme-reservation-salles/pull/9), [#10](https://github.com/romdx59/plateforme-reservation-salles/pull/10), [#11](https://github.com/romdx59/plateforme-reservation-salles/pull/11) – démonstration de la CI | Romain | — | Anomalie volontaire, correction incomplète, puis correction complète (voir mission 4) | Fermées sans fusion : aucune modification à intégrer |
+| [#12](https://github.com/romdx59/plateforme-reservation-salles/pull/12) – compte rendu de la mission 4 | Romain | — | Fusionnée par Lohan, sans revue enregistrée, quelques minutes avant l'activation de la protection de `main` | Fusionnée : [`70cd5f5`](https://github.com/romdx59/plateforme-reservation-salles/commit/70cd5f5) |
 
-**Constat :** toutes les modifications de `main` sont bien passées par une Pull Request (`git log --first-parent main` ne contient que des fusions de PR, après le commit initial de l'enseignant). En revanche, seule la PR #3 porte une revue sur GitHub. Les PR #1, #2, #4 et #5 ont été fusionnées sans revue enregistrée : sans protection de `main`, GitHub ne l'empêchait pas. La règle « une approbation avant la fusion » n'était donc qu'une convention. La mission 5 la rend obligatoire.
+**Constat :** toutes les modifications de `main` sont bien passées par une Pull Request (`git log --first-parent main` ne contient que des fusions de PR, après le commit initial de l'enseignant). En revanche, seule la PR #3 porte une revue sur GitHub, sans approbation. Les PR #1, #2, #4, #5, #6, #7 et #12 ont été fusionnées sans approbation enregistrée : sans protection de `main`, GitHub ne l'empêchait pas. La règle « une approbation avant la fusion » n'était donc qu'une convention. Depuis l'activation de la protection (mission 5), elle est imposée techniquement.
 
 #### Exemple détaillé : revue de la PR #3
 
@@ -272,14 +276,14 @@ Les mêmes commandes sont lancées en local avant chaque push (`npm run check` p
 
 ### Démonstration : anomalie détectée, échec, puis retour à un état valide
 
-La démonstration a été faite sur une branche dédiée, `demo/anomalie-ci`, avec la PR [#9](https://github.com/romdx59/plateforme-reservation-salles/pull/9).
+La démonstration a été faite sur une branche dédiée, `demo/anomalie-ci`, avec successivement les PR [#9](https://github.com/romdx59/plateforme-reservation-salles/pull/9), [#10](https://github.com/romdx59/plateforme-reservation-salles/pull/10) et [#11](https://github.com/romdx59/plateforme-reservation-salles/pull/11). Chaque ligne du tableau renvoie à l'exécution déclenchée par le push du commit.
 
 | Étape | Commit | Résultat de la CI |
 |---|---|---|
-| 1. Anomalie volontaire : dans `creneauxSeChevauchent`, les deux `<` remplacés par `<=` (deux créneaux qui se touchent sont alors considérés en conflit) | [`43fe415`](https://github.com/romdx59/plateforme-reservation-salles/commit/43fe415) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
-| 2. Correction **incomplète** : seule la première comparaison est rétablie, `debutB <= finA` reste | [`16a2c48`](https://github.com/romdx59/plateforme-reservation-salles/commit/16a2c48) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
-| 3. Commit erroné : le compte rendu est ajouté sur la branche de démo, la ligne fautive n'est pas modifiée | [`18b9bc0`](https://github.com/romdx59/plateforme-reservation-salles/commit/18b9bc0) | ❌ **Échec** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
-| 4. Correction complète : `return debutA < finB && debutB < finA;` (le compte rendu est aussi retiré de la branche) | [`87a97df`](https://github.com/romdx59/plateforme-reservation-salles/commit/87a97df) | ✅ **Succès** : _[lien du run à compléter](https://github.com/romdx59/plateforme-reservation-salles/actions)_ |
+| 1. Anomalie volontaire : dans `creneauxSeChevauchent`, les deux `<` remplacés par `<=` (deux créneaux qui se touchent sont alors considérés en conflit) | [`43fe415`](https://github.com/romdx59/plateforme-reservation-salles/commit/43fe415) | ❌ **Échec** : [exécution 48640939916](https://github.com/romdx59/plateforme-reservation-salles/actions/runs/48640939916) |
+| 2. Correction **incomplète** : seule la première comparaison est rétablie, `debutB <= finA` reste | [`16a2c48`](https://github.com/romdx59/plateforme-reservation-salles/commit/16a2c48) | ❌ **Échec** : [exécution 48641376943](https://github.com/romdx59/plateforme-reservation-salles/actions/runs/48641376943) |
+| 3. Commit erroné : le compte rendu est ajouté sur la branche de démo, la ligne fautive n'est pas modifiée | [`18b9bc0`](https://github.com/romdx59/plateforme-reservation-salles/commit/18b9bc0) | ❌ **Échec** : [exécution 48642553934](https://github.com/romdx59/plateforme-reservation-salles/actions/runs/48642553934) |
+| 4. Correction complète : `return debutA < finB && debutB < finA;` (le compte rendu est aussi retiré de la branche) | [`87a97df`](https://github.com/romdx59/plateforme-reservation-salles/commit/87a97df) | ✅ **Succès** : [exécution 48645063046](https://github.com/romdx59/plateforme-reservation-salles/actions/runs/48645063046) |
 
 **Déclenchement automatique :** chaque run a été lancé par le simple `git push`, sans action manuelle.
 
@@ -298,7 +302,7 @@ Comme la gestion des réservations réutilise la règle de chevauchement de la r
 
 **Une correction incomplète est refusée :** la première correction (`16a2c48`) ne rétablissait qu'une des deux comparaisons. Elle semblait suffisante à la relecture rapide du diff, mais la CI est restée en échec : `debutB <= finA` suffit encore à considérer comme conflictuels deux créneaux qui se suivent. C'est précisément le rôle d'un contrôle automatique : ne pas se fier à l'impression que le problème est réglé.
 
-**Retour à un état valide :** après la correction complète (`87a97df`), un nouveau run se lance automatiquement et réussit (73 tests sur 73). La branche `demo/anomalie-ci` est alors identique à `main`. La PR #9 a ensuite été fermée sans fusion : elle ne servait qu'à la démonstration et n'apportait aucune modification à intégrer. _(à confirmer une fois la PR fermée)_
+**Retour à un état valide :** après la correction complète (`87a97df`), un nouveau run se lance automatiquement et réussit (73 tests sur 73). La branche `demo/anomalie-ci` est alors identique à `main`. Les PR #9, #10 et #11 ont été fermées sans fusion : elles ne servaient qu'à la démonstration et n'apportaient aucune modification à intégrer.
 
 ### Limites
 
@@ -308,7 +312,51 @@ Comme la gestion des réservations réutilise la règle de chevauchement de la r
 
 ## Mission 5 – Sécurisation du processus
 
-_À compléter (règles de protection de `main` et leurs limites)._
+**Mécanisme :** une règle de dépôt GitHub (*ruleset*) nommée `protection-main`, active depuis le 10/12/2026 et appliquée à la branche par défaut `main`. Elle est consultable par toute personne qui lit le dépôt : [règles appliquées à `main`](https://github.com/romdx59/plateforme-reservation-salles/rules?ref=refs%2Fheads%2Fmain), ou `GET https://api.github.com/repos/romdx59/plateforme-reservation-salles/rules/branches/main`.
+
+Une règle de dépôt a été préférée à l'ancienne « protection de branche » parce qu'elle est visible par tous les lecteurs du dépôt (donc vérifiable sans accès administrateur) et que ses exceptions sont déclarées explicitement.
+
+### Protections mises en place
+
+| Règle | Paramètre | Ce qu'elle empêche |
+|---|---|---|
+| Pull Request obligatoire | Toute modification de `main` passe par une PR | Le push direct sur la version principale, premier problème cité par l'entreprise |
+| Approbation | 1 approbation ; l'auteur ne peut pas approuver sa propre PR | Une fusion sans revue du partenaire, comme les PR #1, #2, #4 à #7 et #12 avant la règle |
+| Approbation périmée | Annulée si un nouveau commit est poussé | Faire approuver une version, puis pousser autre chose avant la fusion |
+| Conversations | Toutes les conversations de revue doivent être résolues | Fusionner en ignorant une observation du relecteur |
+| Méthode de fusion | *Merge commit* uniquement | Un *squash* ou un *rebase* qui ferait perdre les commits de chaque auteur et le numéro de la PR (choix de la mission 1) |
+| Contrôles obligatoires | `Controles (Node 20)` et `Controles (Node 22)`, fournis par GitHub Actions | La fusion d'un code dont la CI échoue. Avant la règle, la PR #11 affichait un bouton de fusion actif malgré 4 contrôles en échec |
+| Branche à jour | La branche doit contenir le dernier état de `main` | Des contrôles réussis sur une version ancienne de `main`, alors que le code fusionné serait différent |
+| Push forcé | Interdit | La réécriture de l'historique de `main`, qui effacerait les traces des revues et des conflits |
+| Suppression | Interdite | La suppression de `main` |
+
+Seuls les contrôles envoyés par GitHub Actions sont acceptés : un statut « réussi » publié par un autre outil ne suffit pas à débloquer la fusion. Aucune exception n'est déclarée : la règle s'applique aussi au propriétaire du dépôt.
+
+### Vérifications
+
+**Push direct refusé.** Un commit vide, créé sur une branche jetable puis supprimée, a été poussé directement vers `main` :
+
+```text
+$ git push origin test/push-direct:main
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: - Changes must be made through a pull request.
+remote: - 2 of 2 required status checks are expected.
+ ! [remote rejected] test/push-direct -> main (push declined due to repository rule violations)
+```
+
+GitHub refuse le push pour deux raisons à la fois : il ne passe pas par une PR, et les deux contrôles obligatoires n'ont pas été exécutés.
+
+**Fusion bloquée sans approbation.** La PR [#13](https://github.com/romdx59/plateforme-reservation-salles/pull/13), qui ajoute cette section, est la première soumise à la règle. À son ouverture, GitHub affichait « Review required : At least 1 approving review is required by reviewers with write access » et « Merging is blocked », avec le bouton de fusion désactivé. Juste avant l'activation de la règle, la PR #12 avait pu être fusionnée sans aucune revue. La PR #13 n'a pu être fusionnée qu'après l'approbation de Romain (voir l'onglet *Conversation* de la PR).
+
+### Limites
+
+- **L'administrateur garde la main.** Le propriétaire du dépôt peut modifier ou désactiver la règle, ou s'ajouter comme exception. La protection repose donc sur la confiance envers lui ; dans une équipe plus grande, les droits d'administration seraient réservés à peu de personnes.
+- **À deux, l'approbation dépend d'une seule personne.** Si le partenaire est absent, rien ne peut être fusionné. Et la règle vérifie qu'une approbation existe, pas que la revue a été sérieuse.
+- **Les contrôles ne valent que ce que valent les tests.** L'interface n'est pas testée automatiquement, et une règle métier mal choisie passe la CI (voir les limites de la mission 4).
+- **Les contrôles obligatoires sont désignés par leur nom.** Renommer le job ou changer les versions de Node (par exemple ajouter Node 24, ou retirer Node 20, qui n'est plus maintenu) oblige à modifier la règle en même temps. Sinon, les PR restent bloquées en attendant un contrôle qui n'arrive jamais, ou la nouvelle version n'est pas exigée.
+- **Le workflow peut être modifié dans une PR.** Une PR qui retire l'étape de tests de `.github/workflows/ci.yml` passerait ses propres contrôles : le relecteur doit surveiller ces fichiers. Dans une équipe plus grande, un fichier `CODEOWNERS` réserverait leur validation à des personnes désignées.
+- **Seule `main` est protégée.** Sur les branches de travail, le push forcé reste possible et deux personnes peuvent pousser sur la même branche sans se prévenir, comme lors du conflit 2.
+- **La branche à jour ralentit un peu les fusions.** Il faut réintégrer `main` avant chaque fusion ; c'est acceptable à deux, plus contraignant dans une grande équipe.
 
 ## Mission 6 – Livraison d'une version
 
