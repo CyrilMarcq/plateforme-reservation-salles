@@ -360,7 +360,58 @@ GitHub refuse le push pour deux raisons à la fois : il ne passe pas par une PR,
 
 ## Mission 6 – Livraison d'une version
 
-_À compléter (tag, Release GitHub, stratégie SemVer)._
+**Version livrée :** [`v1.1.0`](https://github.com/romdx59/plateforme-reservation-salles/releases/tag/v1.1.0) · **Version de départ :** [`v1.0.0`](https://github.com/romdx59/plateforme-reservation-salles/tree/v1.0.0) · **Toutes les différences :** [comparaison `v1.0.0...v1.1.0`](https://github.com/romdx59/plateforme-reservation-salles/compare/v1.0.0...v1.1.0) · **Notes de version :** [`CHANGELOG.md`](CHANGELOG.md)
+
+### Stratégie de versionnage : Semantic Versioning
+
+Le numéro de version a la forme `MAJEUR.MINEUR.CORRECTIF`. Il indique à l'utilisateur, sans lire le code, ce qu'il risque en passant d'une version à l'autre.
+
+| Partie | On l'augmente quand… | Exemple dans ce projet |
+|---|---|---|
+| MAJEUR | un changement casse la compatibilité | Changer le format de `data/*.json` ou la réponse d'une route existante, exiger Node 24 au minimum |
+| MINEUR | on ajoute une fonctionnalité sans casser l'existant | Les deux évolutions : `1.0.0` → `1.1.0` |
+| CORRECTIF | on corrige un défaut sans rien ajouter | Corriger une erreur dans la règle de chevauchement : `1.1.0` → `1.1.1` |
+
+**Pourquoi `1.1.0` :**
+
+- **Des fonctionnalités sont ajoutées :** recherche de disponibilités, gestion des réservations, nouvelles routes et nouvelle page. Un simple correctif (`1.0.1`) ne conviendrait pas.
+- **Rien n'est cassé**, donc il ne s'agit pas d'une `2.0.0` :
+  - les routes du projet de départ répondent comme avant ; le test « garde les routes du projet de départ » le vérifie à chaque exécution de la CI ;
+  - le format des fichiers de `data/` est inchangé (`git diff v1.0.0 v1.1.0 -- data/` est vide) ;
+  - la commande de démarrage reste `npm start`, et Node 20 reste le minimum : `engines` passe de `^20.0.0` à `>=20`, ce qui accepte plus de versions de Node, pas moins.
+
+**Pourquoi un tag `v1.0.0` :** le `package.json` de l'enseignant annonçait déjà la version `1.0.0`. Le tag `v1.0.0`, posé sur son commit `4c811d1`, marque ce point de départ. Il donne une base de comparaison à la Release et au lien `v1.0.0...v1.1.0`.
+
+### Retrouver précisément le code livré
+
+- Le **tag annoté `v1.1.0`** est posé sur le commit de fusion de la PR de version dans `main`, une fois la CI verte. Il enregistre son auteur, sa date et un message, et désigne un commit unique : `git checkout v1.1.0` redonne exactement le code livré.
+- Le champ `"version"` du `package.json` vaut `1.1.0` dans ce commit : le code se présente lui-même avec le numéro du tag.
+- Le tag est posé sur `main`, qui est protégée (mission 5) : le code livré est passé par une Pull Request, une revue et les contrôles automatiques.
+- La Release GitHub fournit aussi une archive du code source à ce tag.
+
+### Comprendre les évolutions apportées
+
+- **`CHANGELOG.md`** décrit chaque version pour un lecteur humain, en trois rubriques (*Ajouté*, *Modifié*, *Corrigé*) et une note de compatibilité. Chaque ligne renvoie à sa Pull Request.
+- **La Release GitHub** reprend ces notes et ajoute la liste des Pull Requests fusionnées depuis `v1.0.0`, générée par GitHub. Chaque PR mène à sa revue, à ses commits et à leurs auteurs.
+- **Le lien de comparaison** `v1.0.0...v1.1.0` montre toutes les lignes modifiées.
+
+### Procédure suivie
+
+1. PR de version (`chore/version-1.1.0`) : numéro dans `package.json`, `CHANGELOG.md` et cette section. Elle est fusionnée après une CI verte et l'approbation du partenaire.
+2. Sur `main` à jour : `npm run check`, `npm test`, puis vérification du numéro avec `node -p "require('./package.json').version"`.
+3. Création et envoi des tags :
+   ```bash
+   git tag -a v1.0.0 4c811d1 -m "Version de départ fournie par l'enseignant"
+   git tag -a v1.1.0 -m "Version 1.1.0 : recherche de disponibilités et gestion des réservations"
+   git push origin v1.0.0 v1.1.0
+   ```
+4. Publication de la Release `v1.1.0` sur GitHub, avec `v1.0.0` comme version précédente, les notes générées et le contenu du `CHANGELOG.md`.
+
+### Limites
+
+- **Un tag n'est pas protégé par défaut.** Un membre ayant les droits d'écriture peut le supprimer ou le déplacer. Une règle de dépôt sur les tags `v*` (suppression et modification interdites) rendrait les versions publiées immuables.
+- **La cohérence est vérifiée à la main.** Rien ne contrôle automatiquement que le `package.json`, le `CHANGELOG.md` et le tag indiquent le même numéro : un workflow déclenché à la création d'un tag pourrait le faire.
+- **Il n'y a pas d'artefact construit.** Le projet n'a pas d'étape de compilation : la Release fournit le code source, et l'application se lance avec `npm start`.
 
 ---
 
